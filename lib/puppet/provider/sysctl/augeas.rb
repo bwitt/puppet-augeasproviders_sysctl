@@ -26,7 +26,7 @@ Puppet::Type.type(:sysctl).provide(:augeas, parent: Puppet::Type.type(:augeaspro
   end
 
   def self.sysctl_set(key, value, silent = false)
-    if Facter.value(:kernel) == :openbsd
+    if Facter.value(:kernel) == 'OpenBSD'
       sysctl("#{key}=#{value}")
     else
       sysctl('-w', %(#{key}=#{value}))
@@ -117,7 +117,7 @@ Puppet::Type.type(:sysctl).provide(:augeas, parent: Puppet::Type.type(:augeaspro
 
       sysctl_args = if Facter.value(:kernel) == 'OpenBSD'
                       # OpenBSD doesn't support -e
-                      ['']
+                      []
                     elsif Facter.value(:kernel) == 'FreeBSD'
                       ['-ieW']
                     else

@@ -160,6 +160,29 @@ describe provider_class do
     end
   end
 
+  context 'when running on OpenBSD' do
+    let(:tmptarget) { aug_fixture('empty') }
+    let(:target) { tmptarget.path }
+
+    before do
+      allow(Facter).to receive(:value).and_call_original
+      allow(Facter).to receive(:value).with(:kernel).and_return('OpenBSD')
+    end
+
+    it 'does not pass an empty argument when prefetching' do
+      resources = { 'net.inet.ip.forwarding' => Puppet::Type.type(:sysctl).new(name: 'net.inet.ip.forwarding', value: '1', target: target, provider: 'augeas') }
+      expect(provider_class).to receive(:sysctl).with(['net.inet.ip.forwarding']).once.and_return('')
+
+      provider_class.instances(resources)
+    end
+
+    it 'uses name=value without -w when setting a live value' do
+      expect(provider_class).to receive(:sysctl).with('net.inet.ip.forwarding=1')
+
+      provider_class.sysctl_set('net.inet.ip.forwarding', '1')
+    end
+  end
+
   context 'when the key is missing at prefetch' do
     let(:tmptarget) { aug_fixture('empty') }
     let(:target) { tmptarget.path }
